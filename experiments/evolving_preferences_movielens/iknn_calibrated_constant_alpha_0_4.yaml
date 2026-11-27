@@ -6,8 +6,8 @@ num_rounds_per_eval: 250
 num_users: 1000
 
 model: iknn
-preference_update_rate: 0.9
+preference_update_rate: 0.4
 
 calibrate: constant
-exp_name: iknn_calibrated_alpha_0_9
+exp_name: iknn_calibrated_constant_alpha_0_4
 params: { "k_neighbors": 20 }
