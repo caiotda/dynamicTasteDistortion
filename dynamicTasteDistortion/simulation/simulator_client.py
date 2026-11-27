@@ -11,6 +11,7 @@ from dynamicTasteDistortion.simulation.simulator import Simulator
 from dynamicTasteDistortion.model_builders.builder import instantiate_model
 
 from dynamicTasteDistortion.ioUtils import (
+    _set_calibration_params_from_config,
     get_experiment_artifacts_path,
     get_oracle_matrix_path,
     get_timestamp_behavior_path,
@@ -19,6 +20,7 @@ from dynamicTasteDistortion.ioUtils import (
     save_pickle_artifact,
     extract_experiment_configuration,
     get_missing_seeds,
+    
 )
 
 
@@ -58,11 +60,6 @@ def main():
 
     results = {}
 
-    """
-    problema: tem alguns itens que nunca foram colhidos no bootstrapped_df. Então o numero de embeddings do bpr_mf é menor que o numero de itens
-    na oracle_matrix.
-    """
-
     base_artifacts_path = get_experiment_artifacts_path(config)
     seeds_to_run = get_missing_seeds(base_artifacts_path, SEEDS)
 
@@ -89,6 +86,7 @@ def main():
         torch.manual_seed(seed)
 
         model = instantiate_model(config, hyperparameter_tuning_df=bootstrapped_df)
+        calibration_params = _set_calibration_params_from_config(config)
         sim = Simulator(
             oracle_matrix=oracle_matrix,
             model=model,
@@ -96,6 +94,7 @@ def main():
             user_timestamp_distribution=userToExpDistribution,
             bootstrapped_df=bootstrapped_df,
             config=config,
+            calibration_params=calibration_params
         )
         simulated_df, maces, divergences, coverages, ginis, diversities, frags = (
             sim.simulate(k=20)
@@ -133,4 +132,4 @@ def main():
         del sim
         flush()
 
-    save_pickle_artifact(results, f"{base_artifacts_path}/all_results.pkl")
+    save_pickle_artifact(results, f"{base_qqqartifacts_path}/all_results.pkl")

@@ -35,6 +35,7 @@ from dynamicTasteDistortion.simulation.simulationUtils import (
     calculate_preference_matrix,
 )
 
+from dynamicTasteDistortion.ioUtils import _get_calibration_params
 from dynamicTasteDistortion.scripts.data_utils import concat_dfs
 
 from dynamicTasteDistortion.simulationConstants import (
@@ -64,6 +65,7 @@ class Simulator:
         initial_date=TS_NOW,
         num_interactions_bootstrapped=1_000_000,
         bootstrapped_df=None,
+        calibration_params={},
     ):
         """
         Initialize a Simulator instance for dynamic taste distortion simulation.
@@ -98,7 +100,7 @@ class Simulator:
             else torch.device("cuda" if torch.cuda.is_available() else "cpu")
         )
         print(f"Default device for torch operations: {self.device}")
-        self.dist_function = "hellinger"
+        self.dist_function, self._lambda = _get_calibration_params(calibration_params)
         self.top_k_for_evaluation = 10
         self.timestamp_distribution = user_timestamp_distribution
         self.user_idx_to_id = {
@@ -371,6 +373,7 @@ class Simulator:
                 item2genreMap=self.item2genreMap,
                 calibration_type=self.calibration_type,
                 dist_function=self.dist_function,
+                _lambda=self._lambda
             )
         return rec, score
 

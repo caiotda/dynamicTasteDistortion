@@ -117,7 +117,6 @@ def filter_inactive_users(df, threshold=REVIEWS_PER_USER_THRESHOLD):
 
     return filtered_df
 
-
 def standardize_ids(df):
 
     processed_df = df.copy()

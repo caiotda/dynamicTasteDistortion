@@ -71,6 +71,14 @@ def extract_experiment_configuration(cfg):
         "linear_time",
         "exponential_time",
     ], "Invalid calibration type specified in config."
+    if calibration_type is not None:
+        _lambda = float(cfg.get("_lambda", 0.99))
+        dist_function = str.lower(cfg.get("dist_function", "hellinger"))
+        assert 0 < _lambda < 1, "_lambda must be between 0 and 1."
+        assert dist_function in ["kl", "hellinger"], "Invalid dist_function specified in config."
+    else:
+        _lambda = None
+        dist_function = None
 
     rounds = int(cfg["rounds"])
     num_rounds_per_eval = int(cfg["num_rounds_per_eval"])
@@ -81,21 +89,43 @@ def extract_experiment_configuration(cfg):
     preference_update_rate = float(cfg.get("preference_update_rate", 0))
     n_trials = int(cfg.get("n_trials", 1))
     return {
-        "model_type": model_type,
-        "data_type": data_type,
-        "size": size,
-        "file_size": file_size,
-        "n_examination_trials": n_examination_trials,
-        "exp_name": exp_name,
+        "_lambda": _lambda,
         "calibration_type": calibration_type,
-        "rounds": rounds,
+        "data_type": data_type,
+        "dist_function": dist_function,
+        "exp_name": exp_name,
+        "file_size": file_size,
+        "model_params": model_params,
+        "model_type": model_type,
+        "n_examination_trials": n_examination_trials,
+        "n_trials": n_trials,
         "num_rounds_per_eval": num_rounds_per_eval,
         "num_users": num_users,
-        "model_params": model_params,
         "overwrite_model_selection": overwrite_model_selection,
         "preference_update_rate": preference_update_rate,
-        "n_trials": n_trials,
+        "rounds": rounds,
+        "size": size,
     }
+
+
+def _set_calibration_params_from_config(config):
+    if "calibrate" not in config:
+        return {"calibration_type": None, "_lambda": None, "dist_function": None}
+
+    return {
+        "calibration_type": config["calibrate"],
+        "_lambda": config.get("_lambda", 0.99),
+        "dist_function": config.get("dist_function", "hellinger"),
+    }
+
+def _get_calibration_params(calibration_params=None):
+    if calibration_params is None:
+        return "hellinger", 0.99
+
+    missing = {"dist_function", "_lambda"} - calibration_params.keys()
+    assert not missing, f"calibration_params missing keys: {missing}"
+
+    return calibration_params["dist_function"], calibration_params["_lambda"]
 
 
 def read_metrics(cfg_file, remove_outliers=False):
