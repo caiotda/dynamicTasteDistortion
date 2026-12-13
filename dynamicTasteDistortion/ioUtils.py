@@ -109,11 +109,11 @@ def extract_experiment_configuration(cfg):
 
 
 def _set_calibration_params_from_config(config):
-    if "calibrate" not in config:
+    if "calibration_type" not in config:
         return {"calibration_type": None, "_lambda": None, "dist_function": None}
 
     return {
-        "calibration_type": config["calibrate"],
+        "calibration_type": config["calibration_type"],
         "_lambda": config.get("_lambda", 0.99),
         "dist_function": config.get("dist_function", "hellinger"),
     }
