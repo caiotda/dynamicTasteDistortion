@@ -2,17 +2,24 @@
 
 exp_dir="$(cd "$(dirname "$0")" && pwd)"
 dist=""
+calibration=""
 even=""
-usage() { echo "Usage: $0 [dir=PATH] [dist=hellinger|kl] [even=True|False]"; exit 1; }
+usage() { echo "Usage: $0 [dir=PATH] [calibration=constant|linear_time] [dist=hellinger|kl] [even=True|False]"; exit 1; }
 
 for arg in "$@"; do
   case $arg in
     dir=*) exp_dir="${arg#dir=}" ;;
+    calibration=*) calibration="${arg#calibration=}" ;;
     dist=*) dist="${arg#dist=}" ;;
     even=*) even="${arg#even=}" ;;
     *) usage ;;
   esac
 done
+
+case $calibration in
+  ""|constant|linear_time) ;;
+  *) echo "calibration must be constant or linear_time"; exit 1 ;;
+esac
 
 case $dist in
   ""|hellinger|kl) ;;
@@ -26,7 +33,7 @@ case "$even" in
   *)                  echo "even must be True or False"; exit 1 ;;
 esac
 
-pattern="bpr_classic_calibrated_${dist:+${dist}_}*.yaml"
+pattern="bpr_classic_calibrated_${calibration:-*}_${dist:-*}_alpha_*.yaml"
 
 shopt -s nullglob
 candidates=("$exp_dir"/$pattern)
