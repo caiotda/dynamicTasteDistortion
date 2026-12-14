@@ -2,11 +2,15 @@
 
 exp_dir="$(cd "$(dirname "$0")" && pwd)"
 dist=""
+even=""
+usage() { echo "Usage: $0 [dir=PATH] [dist=hellinger|kl] [even=True|False]"; exit 1; }
+
 for arg in "$@"; do
   case $arg in
     dir=*) exp_dir="${arg#dir=}" ;;
     dist=*) dist="${arg#dist=}" ;;
-    *) echo "Usage: $0 [dir=PATH] [dist=hellinger|kl]"; exit 1 ;;
+    even=*) even="${arg#even=}" ;;
+    *) usage ;;
   esac
 done
 
@@ -15,14 +19,34 @@ case $dist in
   *) echo "dist must be hellinger or kl"; exit 1 ;;
 esac
 
+case "$even" in
+  "")                 parity="" ;;
+  True|true|TRUE)     parity=0 ;;
+  False|false|FALSE)  parity=1 ;;
+  *)                  echo "even must be True or False"; exit 1 ;;
+esac
+
 pattern="bpr_classic_calibrated_${dist:+${dist}_}*.yaml"
 
 shopt -s nullglob
-found=("$exp_dir"/$pattern)
+candidates=("$exp_dir"/$pattern)
 shopt -u nullglob
 
+found=()
+for file in "${candidates[@]}"; do
+  name="$(basename "$file" .yaml)"
+  if [ -n "$parity" ]; then
+    lambda_part="${name##*_lambda_}"   # "..._lambda_0_9" -> "0_9"
+    [ "$lambda_part" != "$name" ] || continue
+    digit="${lambda_part##*_}"         # "0_9" -> "9"
+    [[ "$digit" =~ ^[0-9]+$ ]] || continue
+    [ $((digit % 2)) -eq "$parity" ] || continue
+  fi
+  found+=("$file")
+done
+
 if [ ${#found[@]} -eq 0 ]; then
-  echo "No experiments found matching '$pattern' in $exp_dir"
+  echo "No experiments found matching '$pattern'${even:+ with even=$even} in $exp_dir"
   exit 1
 fi
 
