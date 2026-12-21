@@ -12,6 +12,7 @@ calibrate: linear_time
 dist_function: hellinger
 _lambda: 0.1
 exp_name: bpr_classic_calibrated_linear_time_hellinger_alpha_0_1_lambda_0_1
+n_trials: 10
 params:
   {
     "factors": 16,
