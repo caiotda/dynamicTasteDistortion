@@ -5,7 +5,7 @@ exp_root="$root"
 model=""
 data_type=""
 calibration=""
-usage() { echo "Usage: $0 [model=bpr|iknn|uknn] [data_type=globo|ml|yelp] [calibration=constant|linear_time]"; exit 1; }
+usage() { echo "Usage: $0 [model=bpr|iknn|uknn] [data_type=globo|ml|yelp] [calibration=uncalibrated|constant|linear_time]"; exit 1; }
 
 for arg in "$@"; do
   case $arg in
@@ -27,11 +27,13 @@ case $data_type in
 esac
 
 case $calibration in
-  ""|constant|linear_time) ;;
-  *) echo "calibration must be constant or linear_time"; exit 1 ;;
+  "")                   cal_part="*" ;;
+  uncalibrated)         cal_part="uncalibrated" ;;
+  constant|linear_time) cal_part="calibrated_${calibration}" ;;
+  *) echo "calibration must be uncalibrated, constant or linear_time"; exit 1 ;;
 esac
 
-pattern="${data_type:-*}/${model:-*}_classic_calibrated_${calibration:-*}.yaml"
+pattern="${data_type:-*}/${model:-*}_${cal_part}.yaml"
 
 shopt -s nullglob
 candidates=("$exp_root"/$pattern)
@@ -57,8 +59,9 @@ echo "Running experiments"
 for file in "${found[@]}"; do
   name="$(basename "$(dirname "$file")")/$(basename "$file" .yaml)"
   echo "Running experiment $name"
+  start="$(date '+%Y-%m-%d %H:%M:%S')"
   if simulate-recommendation --exp_file "$file"; then
-    touch "${file%.yaml}.done"
+    printf 'started: %s\nfinished: %s\n' "$start" "$(date '+%Y-%m-%d %H:%M:%S')" > "${file%.yaml}.done"
   else
     echo "$name FAILED" >> "$exp_root/failed_experiments.log"
   fi
