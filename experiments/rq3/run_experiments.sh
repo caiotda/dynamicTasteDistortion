@@ -60,9 +60,18 @@ for file in "${found[@]}"; do
   name="$(basename "$(dirname "$file")")/$(basename "$file" .yaml)"
   echo "Running experiment $name"
   start="$(date '+%Y-%m-%d %H:%M:%S')"
-  if simulate-recommendation --exp_file "$file"; then
+  errfile="$(mktemp)"
+  simulate-recommendation --exp_file "$file" 2> >(tee "$errfile" >&2)
+  status=$?
+  wait $!   # let tee finish writing before we read the file
+  if [ $status -eq 0 ]; then
     printf 'started: %s\nfinished: %s\n' "$start" "$(date '+%Y-%m-%d %H:%M:%S')" > "${file%.yaml}.done"
   else
-    echo "$name FAILED" >> "$exp_root/failed_experiments.log"
+    {
+      echo "=== $name FAILED (exit $status) at $(date '+%Y-%m-%d %H:%M:%S') ==="
+      tail -n 50 "$errfile"
+      echo
+    } >> "$exp_root/failed_experiments.log"
   fi
+  rm -f "$errfile"
 done
