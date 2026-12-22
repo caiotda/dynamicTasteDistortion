@@ -20,7 +20,6 @@ from dynamicTasteDistortion.ioUtils import (
     save_pickle_artifact,
     extract_experiment_configuration,
     get_missing_seeds,
-    
 )
 
 
@@ -94,7 +93,7 @@ def main():
             user_timestamp_distribution=userToExpDistribution,
             bootstrapped_df=bootstrapped_df,
             config=config,
-            calibration_params=calibration_params
+            calibration_params=calibration_params,
         )
         simulated_df, maces, divergences, coverages, ginis, diversities, frags = (
             sim.simulate(k=20)
@@ -132,4 +131,4 @@ def main():
         del sim
         flush()
 
-    save_pickle_artifact(results, f"{base_qqqartifacts_path}/all_results.pkl")
+    save_pickle_artifact(results, f"{base_artifacts_path}/all_results.pkl")
