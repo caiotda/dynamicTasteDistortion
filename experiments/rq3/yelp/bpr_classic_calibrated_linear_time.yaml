@@ -7,10 +7,11 @@ num_users: 1000
 
 model: bpr
 preference_update_rate: 0.1
-n_trials: 10
+use_oracle_matrix: y
 calibrate: linear_time
-exp_name: bpr_unbiased_calibrated_linear_time
-
+dist_function: kl
+_lambda: 0.5
+exp_name: bpr_classic_calibrated_linear_time
 params:
   {
     "factors": 64,

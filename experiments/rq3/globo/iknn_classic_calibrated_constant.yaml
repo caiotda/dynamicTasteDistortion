@@ -5,9 +5,11 @@ rounds: 2500
 num_rounds_per_eval: 250
 num_users: 1000
 
-model: random
+model: iknn
 preference_update_rate: 0.1
 use_oracle_matrix: y
-# calibrate: constant
-exp_name: random_uncalibrated
-n_trials: 10
+calibrate: constant
+dist_function: kl
+_lambda: 0.5
+exp_name: iknn_classic_calibrated_constant
+params: {}

@@ -8,10 +8,10 @@ num_users: 1000
 model: bpr
 preference_update_rate: 0.1
 use_oracle_matrix: y
-# calibrate: constant
-exp_name: bpr_unbiased_uncalibrated
-n_trials: 10
-
+calibrate: constant
+dist_function: kl
+_lambda: 0.5
+exp_name: bpr_classic_calibrated_constant
 params:
   {
     "factors": 64,
