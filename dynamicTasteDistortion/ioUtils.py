@@ -75,7 +75,10 @@ def extract_experiment_configuration(cfg):
         _lambda = float(cfg.get("_lambda", 0.99))
         dist_function = str.lower(cfg.get("dist_function", "hellinger"))
         assert 0 < _lambda < 1, "_lambda must be between 0 and 1."
-        assert dist_function in ["kl", "hellinger"], "Invalid dist_function specified in config."
+        assert dist_function in [
+            "kl",
+            "hellinger",
+        ], "Invalid dist_function specified in config."
     else:
         _lambda = None
         dist_function = None
@@ -117,6 +120,7 @@ def _set_calibration_params_from_config(config):
         "_lambda": config.get("_lambda", 0.99),
         "dist_function": config.get("dist_function", "hellinger"),
     }
+
 
 def _get_calibration_params(calibration_params=None):
     if calibration_params is None:
@@ -390,6 +394,8 @@ def get_or_create_oracle_model_artifacts(df, data_type, size):
 
 def get_or_create_time_diff_df(df, data_type, size, num_users):
     timestamp_path = f"{MODEL_ARTIFACTS_PATH}/{data_type}_{size}_n_users={num_users}_avg_time_diff.csv"
+    print(f"Path: {timestamp_path}")
+    print("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA")
     if os.path.exists(timestamp_path):
         print(
             f"Timestamp behavior for {data_type}_{size} that uses {num_users} users already exists! Skipping timestamp behavior calculation."

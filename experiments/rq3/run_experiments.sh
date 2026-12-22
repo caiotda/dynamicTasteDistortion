@@ -1,6 +1,7 @@
 #!/bin/bash
 
 root="$(cd "$(dirname "$0")" && pwd)"
+exp_root="$root"
 model=""
 data_type=""
 calibration=""
@@ -29,3 +30,33 @@ case $calibration in
   ""|constant|linear_time) ;;
   *) echo "calibration must be constant or linear_time"; exit 1 ;;
 esac
+
+pattern="${data_type:-*}/${model:-*}_classic_calibrated_${calibration:-*}.yaml"
+
+shopt -s nullglob
+candidates=("$exp_root"/$pattern)
+shopt -u nullglob
+
+found=()
+for file in "${candidates[@]}"; do
+  [ -f "$file" ] && found+=("$file")
+done
+
+if [ ${#found[@]} -eq 0 ]; then
+  echo "No experiments found matching '$pattern' in $exp_root"
+  exit 1
+fi
+
+echo "Found ${#found[@]} experiments:"
+for file in "${found[@]}"; do
+  echo "  $(basename "$(dirname "$file")")/$(basename "$file" .yaml)"
+done
+
+echo "Running experiments"
+
+for file in "${found[@]}"; do
+  name="$(basename "$(dirname "$file")")/$(basename "$file" .yaml)"
+  echo "Running experiment $name"
+  simulate-recommendation --exp_file "$file" \
+    || echo "$name FAILED" >> "$exp_root/failed_experiments.log"
+done
