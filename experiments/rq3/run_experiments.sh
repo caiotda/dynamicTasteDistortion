@@ -57,6 +57,9 @@ echo "Running experiments"
 for file in "${found[@]}"; do
   name="$(basename "$(dirname "$file")")/$(basename "$file" .yaml)"
   echo "Running experiment $name"
-  simulate-recommendation --exp_file "$file" \
-    || echo "$name FAILED" >> "$exp_root/failed_experiments.log"
+  if simulate-recommendation --exp_file "$file"; then
+    touch "${file%.yaml}.done"
+  else
+    echo "$name FAILED" >> "$exp_root/failed_experiments.log"
+  fi
 done
