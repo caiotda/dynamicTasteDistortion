@@ -91,6 +91,7 @@ class Simulator:
             Pre-computed bootstrapped click interactions. If None, bootstraps from oracle matrix.
         """
 
+        IS_BOOTSTRAP_MODE = bootstrapped_df is None
         self.config = config
         # TODO gamb
         self.n_examination_trials = 3
@@ -99,8 +100,8 @@ class Simulator:
             if model is not None
             else torch.device("cuda" if torch.cuda.is_available() else "cpu")
         )
+
         print(f"Default device for torch operations: {self.device}")
-        self.dist_function, self._lambda = _get_calibration_params(calibration_params)
         self.top_k_for_evaluation = 10
         self.timestamp_distribution = user_timestamp_distribution
         self.user_idx_to_id = {
@@ -116,7 +117,7 @@ class Simulator:
         # We use bootstrapped df as candidates tensor because our model is coldstarted on it. Therefore, the model
         # embeddings are dependent on which items were observed on the bootstrapped_df.
 
-        if bootstrapped_df is None:
+        if IS_BOOTSTRAP_MODE:
             self.items = torch.arange(
                 oracle_matrix[ITEM_COL].max(), device=self.device, dtype=torch.int32
             )
@@ -124,6 +125,11 @@ class Simulator:
             self.items = torch.arange(
                 bootstrapped_df[ITEM_COL].max(), device=self.device, dtype=torch.int32
             )
+            # When we're on bootstrap mode, we dont perform calibration.
+            self.dist_function, self._lambda = _get_calibration_params(
+                calibration_params
+            )
+
         un_normalized_map = (
             oracle_matrix[[ITEM_COL, GENRES_COL]]
             .set_index(ITEM_COL)[GENRES_COL]
@@ -373,7 +379,7 @@ class Simulator:
                 item2genreMap=self.item2genreMap,
                 calibration_type=self.calibration_type,
                 dist_function=self.dist_function,
-                _lambda=self._lambda
+                _lambda=self._lambda,
             )
         return rec, score
 
