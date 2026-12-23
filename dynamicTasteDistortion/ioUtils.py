@@ -195,6 +195,7 @@ def load_pickle_artifact(base_path):
 
 
 def save_pickle_artifact(artifact, path):
+    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
     with open(path, "wb") as f:
         pickle.dump(artifact, f)
 
