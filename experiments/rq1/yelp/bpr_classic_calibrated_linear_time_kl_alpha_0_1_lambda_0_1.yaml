@@ -12,6 +12,7 @@ calibrate: linear_time
 dist_function: kl
 _lambda: 0.1
 exp_name: bpr_classic_calibrated_linear_time_kl_alpha_0_1_lambda_0_1_yelp
+n_trials: 10
 params:
   {
     "factors": 64,

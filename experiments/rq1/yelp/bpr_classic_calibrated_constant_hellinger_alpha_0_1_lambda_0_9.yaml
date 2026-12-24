@@ -12,6 +12,7 @@ calibrate: constant
 dist_function: hellinger
 _lambda: 0.9
 exp_name: bpr_classic_calibrated_constant_hellinger_alpha_0_1_lambda_0_9_yelp
+n_trials: 10
 params:
   {
     "factors": 64,

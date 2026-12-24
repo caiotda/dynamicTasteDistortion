@@ -12,6 +12,7 @@ calibrate: constant
 dist_function: kl
 _lambda: 0.7
 exp_name: bpr_classic_calibrated_constant_kl_alpha_0_1_lambda_0_7_yelp
+n_trials: 10
 params:
   {
     "factors": 64,

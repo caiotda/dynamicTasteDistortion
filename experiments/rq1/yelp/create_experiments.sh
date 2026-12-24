@@ -20,6 +20,7 @@ calibrate: ${calibrate}
 dist_function: ${dist_function}
 _lambda: ${_lambda}
 exp_name: ${name}_yelp
+n_trials: 10
 params:
   {
     "factors": 64,
